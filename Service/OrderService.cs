@@ -1,28 +1,37 @@
-﻿using Entities;
+﻿using AutoMapper;
+using Entities;
 using Repository;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
+using static Service.DTOs.StoreDTOs;
 
 namespace Service
 {
     public class OrderService : IOrderService
     {
+        private readonly IMapper _mapper;
+
         private readonly IOrderRepository _repository;
-        public OrderService(IOrderRepository repository)
+        public OrderService(IOrderRepository repository,IMapper mapper)
         {
             _repository = repository;
+            _mapper = mapper;
+
         }
 
 
-        public async Task<ICollection<Order_Item>> InsertOrderToDB(Order order)
+        public async Task<ICollection<OrderItemDTO>> InsertOrderToDB(Order order)
         {
-            return await _repository.InsertOrderToDB(order);
+            ICollection<Order_Item> orderItems = await _repository.InsertOrderToDB(order);
+            return _mapper.Map<ICollection<OrderItemDTO>>(orderItems);
         }
 
-        public async Task<ICollection<Order_Item>> GetOrderItems(int id)
+        public async Task<ICollection<OrderItemDTO>> GetOrderItems(int id)
         {
-            return await _repository.GetOrderItems(id);
+             ICollection<Order_Item> orderItems = await _repository.GetOrderItems(id);
+            return _mapper.Map< ICollection<OrderItemDTO>>(orderItems) ;
         }
 
     }

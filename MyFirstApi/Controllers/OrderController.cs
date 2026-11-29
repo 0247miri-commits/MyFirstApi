@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
+using static Service.DTOs.StoreDTOs;
 
 
 namespace MyApiProject.Controllers
@@ -23,20 +24,20 @@ namespace MyApiProject.Controllers
 
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Product>> Get(int id)
+        public async Task<ActionResult<OrderItemDTO>> Get(int id)
         {
-           ICollection<Order_Item> order_Item = await _service.GetOrderItems(id);
+           ICollection<OrderItemDTO> order_Item = await _service.GetOrderItems(id);
             if (!order_Item.IsNullOrEmpty())
                 return Ok(order_Item);
             return NotFound("An order does'nt exist in system");
             
         }
         [HttpPost]
-        public async Task<ActionResult<Product>> Post(Order order)
+        public async Task<ActionResult<OrderItemDTO>> Post(Order order)
         {
             if (order == null)
                 return BadRequest("No items found in that order");
-            ICollection<Order_Item> order_Item = await _service.InsertOrderToDB(order);
+            ICollection<OrderItemDTO> order_Item = await _service.InsertOrderToDB(order);
 
             if (!order_Item.IsNullOrEmpty())
                 return Ok(order_Item);

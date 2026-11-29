@@ -28,15 +28,17 @@ namespace Repository
             return !await _context.Users.AnyAsync(u => u.Email == email);
         }
       
-        async public Task InsertUserToDb(User user)
+        async public Task<int> InsertUserToDb(User user)
         {
             _context.Users.Add(user);
 
             await _context.SaveChangesAsync();
+            return user.Id;
             logger.LogInformation($"New customer registered");
 
         }
 
+        // התאמה בין מייל לתז
         public async Task<int>   UserExistsInDb(LoginDetails loginDetails)
         {
             return await _context.Users

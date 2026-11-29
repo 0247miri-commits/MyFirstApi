@@ -16,7 +16,11 @@ builder.Services.AddOpenApi(options =>
 {
     options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
 });
-//builder.Services.AddOpenApi();
+
+
+// An injection of mapper to all the departments of the project
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
 builder.Host.UseNLog();
 builder.Services.AddControllers();
 builder.Services.AddTransient<IUserService, UserService>();

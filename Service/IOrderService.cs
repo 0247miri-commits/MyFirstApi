@@ -1,11 +1,12 @@
 ﻿using Entities;
+using static Service.DTOs.StoreDTOs;
 
 namespace Service
 {
     public interface IOrderService
     {
-        Task<ICollection<Order_Item>> InsertOrderToDB(Order order);
-        Task<ICollection<Order_Item>> GetOrderItems(int id);
+        Task<ICollection<OrderItemDTO>> InsertOrderToDB(Order order);
+        Task<ICollection<OrderItemDTO>> GetOrderItems(int id);
 
     }
 }
