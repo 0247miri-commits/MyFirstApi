@@ -33,6 +33,7 @@ namespace MyApiProject.Controllers
 
         }
         [HttpPost("register")]
+        //The assignment asks all functions to use async/await and return Task<T>: check the signature of Post and the other methods
         public async Task<ActionResult<UserDTO>> Post([FromBody] RegisterDTO userDetails)
         {
             if (!ModelState.IsValid) // Check if the validation checks passed
@@ -40,6 +41,7 @@ namespace MyApiProject.Controllers
                 return BadRequest(ModelState);
             }
             //חוזק הסיסמא
+           //Where is the password strength check done for the update? The assignment asks PUT with a weak password to return 400
            if (!_service.VaildPassword(userDetails.password))
                 return BadRequest("Check your password strength");
 
@@ -55,6 +57,7 @@ namespace MyApiProject.Controllers
 
         }
         [HttpPost("passwordStrength")]
+        //The assignment asks all functions to use async/await and return Task<T>: this method is not async
         public IActionResult Post([FromBody] PasswordToCheck userPassword)
         {
             return Ok(_service.PasswordStrong(userPassword.Password));
@@ -79,6 +82,7 @@ namespace MyApiProject.Controllers
 
         // עדכון פרטים למשתמש
         [HttpPut("{id}")]
+        //The assignment asks PUT to return Ok(): change Task to Task<IActionResult> and return Ok() at the end
         public async Task Put(int id,[FromBody] RegisterDTO userToUpdate)
         {
             await _service.UpdateUserInSystem(id, userToUpdate);

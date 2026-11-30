@@ -4,6 +4,7 @@ using static Service.DTOs.StoreDTOs;
 
 namespace MyApiProject.Mapping
 {
+    //The assignment asks every service class to implement an interface: is this class a service? If it is, add its interface
     public class MappingProfile : Profile
     {
 

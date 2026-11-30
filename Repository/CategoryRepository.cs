@@ -24,6 +24,7 @@ namespace Repository
             logger.LogInformation($"Getting Products according to category : {category.category_name}");
 
 
+            //Products.ToList() is a synchronous call: the assignment asks for ToListAsync() with await
             return category?.Products.ToList() ?? new List<Product>();
         }
 

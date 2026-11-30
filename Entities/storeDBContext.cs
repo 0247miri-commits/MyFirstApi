@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Entities;
 
+//The assignment asks the DbContext to be in the Repositories project
 public partial class storeDBContext : DbContext
 {
     public storeDBContext()
