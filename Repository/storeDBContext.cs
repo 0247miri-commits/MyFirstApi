@@ -3,8 +3,9 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Entities;
 
-namespace Entities;
+namespace Repository;
 
 public partial class storeDBContext : DbContext
 {

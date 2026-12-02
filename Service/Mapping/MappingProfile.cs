@@ -27,9 +27,12 @@ namespace MyApiProject.Mapping
             CreateMap<Product, ProductDTO>();
 
             CreateMap<CreateOrderItemDTO, Order_Item>();
+            CreateMap<CreateOrderDTO, Order>();
 
-            CreateMap<Order_Item,OrderItemDTO>();
 
+            CreateMap<Order_Item, OrderItemDTO>()
+            .ForCtorParam("product_name",
+                  opt => opt.MapFrom(src => src.product.product_name));
 
 
             // שם שונה במקור וביעד

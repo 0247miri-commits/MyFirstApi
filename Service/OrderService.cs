@@ -22,9 +22,9 @@ namespace Service
         }
 
 
-        public async Task<ICollection<OrderItemDTO>> InsertOrderToDB(Order order)
+        public async Task<ICollection<OrderItemDTO>> InsertOrderToDB(CreateOrderDTO order)
         {
-            ICollection<Order_Item> orderItems = await _repository.InsertOrderToDB(order);
+            ICollection<Order_Item> orderItems = await _repository.InsertOrderToDB(_mapper.Map<Order>(order));
             return _mapper.Map<ICollection<OrderItemDTO>>(orderItems);
         }
 

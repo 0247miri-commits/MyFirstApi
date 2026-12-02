@@ -5,7 +5,7 @@ namespace Service
 {
     public interface IOrderService
     {
-        Task<ICollection<OrderItemDTO>> InsertOrderToDB(Order order);
+        Task<ICollection<OrderItemDTO>> InsertOrderToDB(CreateOrderDTO order);
         Task<ICollection<OrderItemDTO>> GetOrderItems(int id);
 
     }

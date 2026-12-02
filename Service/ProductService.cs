@@ -27,7 +27,10 @@ namespace Service
         public async Task<(List<ProductDTO> Items, int TotalCount)> GetProducts (int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
         {
             (List<Product> Items, int TotalCount) products =  await _repository.getProducts(position, skip, desc, minPrice, maxPrice, categoryIds);
-            return _mapper.Map<(List<ProductDTO> Items, int TotalCount)>(products);
+            
+            var items = _mapper.Map<List<ProductDTO>>(products.Items);
+            return (items, products.TotalCount);
+
         }
 
 

@@ -6,6 +6,7 @@ using Zxcvbn;
 using Entities;
 using Service;
 using static Service.DTOs.StoreDTOs;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace MyApiProject.Controllers
 {
@@ -55,7 +56,7 @@ namespace MyApiProject.Controllers
 
         }
         [HttpPost("passwordStrength")]
-        public IActionResult Post([FromBody] PasswordToCheck userPassword)
+        public async Task<IActionResult> Post([FromBody] PasswordToCheck userPassword)
         {
             return Ok(_service.PasswordStrong(userPassword.Password));
 
@@ -79,9 +80,13 @@ namespace MyApiProject.Controllers
 
         // עדכון פרטים למשתמש
         [HttpPut("{id}")]
-        public async Task Put(int id,[FromBody] RegisterDTO userToUpdate)
+        public async Task<IActionResult> Put(int id,[FromBody] RegisterDTO userToUpdate)
         {
+            if ( _service.PasswordStrong(userToUpdate.password).Score<3)
+                return BadRequest(_service.PasswordStrong(userToUpdate.password));
+
             await _service.UpdateUserInSystem(id, userToUpdate);
+            return Ok();
            
         }
     }

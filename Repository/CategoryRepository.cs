@@ -24,7 +24,7 @@ namespace Repository
             logger.LogInformation($"Getting Products according to category : {category.category_name}");
 
 
-            return category?.Products.ToList() ?? new List<Product>();
+            return category?.Products ?? new List<Product>();
         }
 
 

@@ -33,10 +33,11 @@ namespace MyApiProject.Controllers
             
         }
         [HttpPost]
-        public async Task<ActionResult<OrderItemDTO>> Post(Order order)
+        public async Task<ActionResult<OrderItemDTO>> Post(CreateOrderDTO order)
         {
             if (order == null)
                 return BadRequest("No items found in that order");
+
             ICollection<OrderItemDTO> order_Item = await _service.InsertOrderToDB(order);
 
             if (!order_Item.IsNullOrEmpty())

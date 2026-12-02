@@ -21,11 +21,12 @@ namespace MyApiProject.Controllers
             this.logger = logger;
         }
 
+        //("{id}")
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<ProductDTO>> Get(int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
+        [HttpGet]
+        public async Task<ActionResult<ProductDTO>> Get(string? desc, int? minPrice, int? maxPrice, [FromQuery] int?[] categoryIds, int position = 1, int skip = 8)
         {(List<ProductDTO> Items, int TotalCount)  = await _service.GetProducts(position,skip,desc,minPrice,maxPrice,categoryIds);
-            if (Items.Count>0)
+            if (TotalCount > 0)
                 return Ok(Items);
             return NotFound("A product hadn't found");
 
