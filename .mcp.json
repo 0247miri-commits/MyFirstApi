@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "store-db": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "C:\\Users\\user\\Desktop\\מירי לימודים\\API\\MyFirstApi\\DataApiBuilder\\start-mcp.cmd"
+      ]
+    }
+  }
+}
