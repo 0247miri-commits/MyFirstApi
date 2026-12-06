@@ -77,15 +77,11 @@ namespace Service
             };
 
         }
-        public async Task<int> UserExistsInSystem(LoginDTO user)
+        public async Task<int?> UserExistsInSystem(LoginDTO user)
         {
-            int res = await _repository.UserExistsInDb(_mapper.Map<LoginDetails>(user));
-            if (res == default(int))
-                return -1;
-
-
-            else
-                return await _repository.UserExistsInDb(_mapper.Map<LoginDetails>(user));
+            int userId = await _repository.UserExistsInDb(_mapper.Map<LoginDetails>(user));
+            // הריפוזיטורי מחזיר 0 כשאין התאמה בין מייל לסיסמא
+            return userId == default ? null : userId;
         }
         public async Task UpdateUserInSystem(int id, RegisterDTO userToUpdate)
         {

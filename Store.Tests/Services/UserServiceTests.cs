@@ -96,13 +96,13 @@ namespace Store.Tests.Services
         }
 
         [Fact]
-        public async Task UserExistsInSystem_WrongCredentials_ReturnsMinusOne()
+        public async Task UserExistsInSystem_WrongCredentials_ReturnsNull()
         {
             _repositoryMock.Setup(r => r.UserExistsInDb(It.IsAny<LoginDetails>())).ReturnsAsync(0);
 
-            int result = await _sut.UserExistsInSystem(new LoginDTO("a@b.com", "wrong"));
+            int? result = await _sut.UserExistsInSystem(new LoginDTO("a@b.com", "wrong"));
 
-            Assert.Equal(-1, result);
+            Assert.Null(result);
         }
 
         [Fact]
@@ -112,9 +112,19 @@ namespace Store.Tests.Services
                 .Setup(r => r.UserExistsInDb(It.Is<LoginDetails>(l => l.Email == "a@b.com" && l.Password == "secret")))
                 .ReturnsAsync(5);
 
-            int result = await _sut.UserExistsInSystem(new LoginDTO("a@b.com", "secret"));
+            int? result = await _sut.UserExistsInSystem(new LoginDTO("a@b.com", "secret"));
 
             Assert.Equal(5, result);
+        }
+
+        [Fact]
+        public async Task UserExistsInSystem_ValidCredentials_QueriesRepositoryOnce()
+        {
+            _repositoryMock.Setup(r => r.UserExistsInDb(It.IsAny<LoginDetails>())).ReturnsAsync(5);
+
+            await _sut.UserExistsInSystem(new LoginDTO("a@b.com", "secret"));
+
+            _repositoryMock.Verify(r => r.UserExistsInDb(It.IsAny<LoginDetails>()), Times.Once);
         }
 
         [Fact]

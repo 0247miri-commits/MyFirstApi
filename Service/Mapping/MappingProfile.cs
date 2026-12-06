@@ -21,7 +21,7 @@ namespace MyApiProject.Mapping
             CreateMap<User, UserDTO>();
 
             // כניסה למערכת של לקוח
-            CreateMap<LoginDTO, User>();
+            CreateMap<LoginDTO, LoginDetails>();
 
             // כשנרצה להחזיר ללקוח מוצר מDB
             CreateMap<Product, ProductDTO>();
