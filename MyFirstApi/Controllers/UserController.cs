@@ -70,11 +70,11 @@ namespace MyApiProject.Controllers
             {
                 return BadRequest(ModelState);
             }
-            int id = await _service.UserExistsInSystem(loginDetails);
-           if (id==-1)
-            return NotFound("User Details don't exist");
-          UserDTO user = await _service.GetUser(id);
-           return Ok(user);
+            int? userId = await _service.UserExistsInSystem(loginDetails);
+            if (userId is null)
+                return NotFound("User Details don't exist");
+            UserDTO? user = await _service.GetUser(userId.Value);
+            return Ok(user);
 
         }
 

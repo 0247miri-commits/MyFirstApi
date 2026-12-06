@@ -24,6 +24,8 @@ namespace Repository
         {
             return await _context.Order_Items
                 .Where(item => item.order_id == id)
+                // נדרש כדי שהמיפוי ל-OrderItemDTO יקבל את שם המוצר
+                .Include(item => item.product)
                 .ToListAsync();
         }
 

@@ -10,7 +10,7 @@ namespace Service
         PasswordStrengthResult PasswordStrong(string password);
         Task<bool> UniqueUser(string email);
         Task UpdateUserInSystem(int id, RegisterDTO userToUpdate);
-        Task<int> UserExistsInSystem(LoginDTO user);
+        Task<int?> UserExistsInSystem(LoginDTO user);
         bool VaildPassword(string password);
     }
 }

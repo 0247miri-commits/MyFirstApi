@@ -18,7 +18,9 @@ dotnet run --project MyFirstApi/MyApiProject.csproj --launch-profile https   # h
 - Swagger UI is enabled only in Development: `/swagger` (OpenAPI doc at `/openapi/v1.json`).
 - Static pages: `/RegisterUser/index.html`, `/UpdateUser/update.html`, `/Order/order.html`.
 - `MyFirstApi/MyApiProject.http` can be used for manual requests.
-- There is no test project and no linter configured.
+- Tests: `dotnet test MyFirstApi/MyApiProject.slnx`. A single xUnit project, `Store.Tests/`, holds tests for every layer, one folder per layer. Service tests (`Services/`) mock the repositories with Moq and use the real `MappingProfile` through `Services/MapperFactory.cs`.
+- Repository tests (`Repositories/`, trait `Category=Integration`) run against a separate LocalDB database, `storeDB_Tests`. `DatabaseFixture` creates it from `storeDBContext` at the start of a run and drops it at the end; it refuses any database name not ending in `_Tests`, so the real `storeDB` is never touched. Each test runs in a transaction that `RepositoryTestBase` rolls back. Run only the fast unit tests with `dotnet test MyFirstApi/MyApiProject.slnx --filter "Category!=Integration"`.
+- There is no linter configured.
 
 ## Architecture
 
@@ -49,6 +51,13 @@ NLog (`MyFirstApi/nlog.config`): Info+ to a daily JSON file (absolute path confi
 ## Conventions
 
 - Code comments are frequently in Hebrew; keep that style when editing nearby code.
+
+## Git and GitHub (always ask first)
+
+Never perform any Git or GitHub action without asking the user first and getting an explicit "yes" for that specific action. This includes `git commit`, `git push`, creating/switching/merging/deleting branches, opening or merging pull requests, any `gh` CLI command, and changing remotes. Approval for one action does not carry over to the next one.
+
+- Read-only commands (`git status`, `git diff`, `git log`, `git branch`) are fine without asking.
+- The user prefers to push to GitHub themselves, directly to `main`: don't create feature branches or pull requests unless asked. When work is ready, say which files changed and suggest the commands; let the user run them.
 
 ## Clean Code (mandatory in every step)
 

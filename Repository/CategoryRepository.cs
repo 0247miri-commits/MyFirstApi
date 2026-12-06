@@ -21,10 +21,14 @@ namespace Repository
             var category = await _context.Categories
             .Include(c => c.Products)
             .FirstOrDefaultAsync(c => c.id == id);
-            logger.LogInformation($"Getting Products according to category : {category.category_name}");
+            if (category is null)
+            {
+                logger.LogInformation("Category {CategoryId} was not found", id);
+                return new List<Product>();
+            }
 
-
-            return category?.Products ?? new List<Product>();
+            logger.LogInformation("Getting products of category {CategoryName}", category.category_name);
+            return category.Products;
         }
 
 
