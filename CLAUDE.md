@@ -18,7 +18,8 @@ dotnet run --project MyFirstApi/MyApiProject.csproj --launch-profile https   # h
 - Swagger UI is enabled only in Development: `/swagger` (OpenAPI doc at `/openapi/v1.json`).
 - Static pages: `/RegisterUser/index.html`, `/UpdateUser/update.html`, `/Order/order.html`.
 - `MyFirstApi/MyApiProject.http` can be used for manual requests.
-- Tests: `dotnet test MyFirstApi/MyApiProject.slnx`. A single xUnit project, `Store.Tests/`, holds tests for every layer, one folder per layer (`Services/` so far). Service tests mock the repositories with Moq and use the real `MappingProfile` through `Services/MapperFactory.cs`.
+- Tests: `dotnet test MyFirstApi/MyApiProject.slnx`. A single xUnit project, `Store.Tests/`, holds tests for every layer, one folder per layer. Service tests (`Services/`) mock the repositories with Moq and use the real `MappingProfile` through `Services/MapperFactory.cs`.
+- Repository tests (`Repositories/`, trait `Category=Integration`) run against a separate LocalDB database, `storeDB_Tests`. `DatabaseFixture` creates it from `storeDBContext` at the start of a run and drops it at the end; it refuses any database name not ending in `_Tests`, so the real `storeDB` is never touched. Each test runs in a transaction that `RepositoryTestBase` rolls back. Run only the fast unit tests with `dotnet test MyFirstApi/MyApiProject.slnx --filter "Category!=Integration"`.
 - There is no linter configured.
 
 ## Architecture
