@@ -18,6 +18,7 @@ namespace MyApiProject.Controllers
         private readonly ILogger<UserController> _logger;
 
         private IUserService _service;
+        //Why isn't the login logged? The assignment asks to write a log message with ILogger when a user logs in
         public UserController(IUserService userService, ILogger<UserController> logger )
         {
             _service = userService;
@@ -82,6 +83,7 @@ namespace MyApiProject.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(int id,[FromBody] RegisterDTO userToUpdate)
         {
+            //The assignment asks the strength threshold to be read from the config with IConfiguration, not written as a number in the code
             if ( _service.PasswordStrong(userToUpdate.password).Score<3)
                 return BadRequest(_service.PasswordStrong(userToUpdate.password));
 

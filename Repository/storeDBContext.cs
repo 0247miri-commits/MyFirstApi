@@ -7,6 +7,7 @@ using Entities;
 
 namespace Repository;
 
+//In C#, types are written in PascalCase: StoreDbContext
 public partial class storeDBContext : DbContext
 {
     public storeDBContext()
