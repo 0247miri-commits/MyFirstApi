@@ -13,6 +13,7 @@
       "mcp__store-db__aggregate_records"
     ],
     "ask": [
+      "Edit(Store.Tests/**)",
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(git merge *)",
@@ -70,6 +71,21 @@
       "PowerShell(sqlcmd *DROP*)",
       "PowerShell(sqlcmd *DELETE*)",
       "PowerShell(sqlcmd *TRUNCATE*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-tests.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking whether this changes the tests..."
+          }
+        ]
+      }
     ]
   }
 }

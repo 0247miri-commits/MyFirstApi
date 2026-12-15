@@ -20,6 +20,7 @@ dotnet run --project MyFirstApi/MyApiProject.csproj --launch-profile https   # h
 - `MyFirstApi/MyApiProject.http` can be used for manual requests.
 - Tests: `dotnet test MyFirstApi/MyApiProject.slnx`. A single xUnit project, `Store.Tests/`, holds tests for every layer, one folder per layer. Service tests (`Services/`) mock the repositories with Moq and use the real `MappingProfile` through `Services/MapperFactory.cs`.
 - Repository tests (`Repositories/`, trait `Category=Integration`) run against a separate LocalDB database, `storeDB_Tests`. `DatabaseFixture` creates it from `storeDBContext` at the start of a run and drops it at the end; it refuses any database name not ending in `_Tests`, so the real `storeDB` is never touched. Each test runs in a transaction that `RepositoryTestBase` rolls back. Run only the fast unit tests with `dotnet test MyFirstApi/MyApiProject.slnx --filter "Category!=Integration"`.
+- **The test project is protected:** don't change, add or delete anything in `Store.Tests/` unless the user asked for that test change. A `PreToolUse` hook (`.claude/hooks/protect-tests.js`) and an ask rule in `.claude/settings.json` make every such action wait for the user's approval. When a test fails, fix the production code, or report the failure to the user and let them decide. Never weaken a test to make it pass.
 - There is no linter configured.
 
 ## Architecture
