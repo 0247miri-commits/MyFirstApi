@@ -9,12 +9,12 @@ namespace Repository
 {
     public class CategoryRepository : ICategoryRepository
     {
-        private readonly ILogger<CategoryRepository> logger;
+        private readonly ILogger<CategoryRepository> _logger;
         private readonly storeDBContext _context;
         public CategoryRepository(storeDBContext context, ILogger<CategoryRepository> logger)
         {
             _context = context;
-            this.logger = logger;
+            _logger = logger;
         }
         public async Task<ICollection<Product>> GetCategoryFromDb(int id)
         {
@@ -23,11 +23,12 @@ namespace Repository
             .FirstOrDefaultAsync(c => c.id == id);
             if (category is null)
             {
-                logger.LogInformation("Category {CategoryId} was not found", id);
+                _logger.LogInformation("Category {CategoryId} was not found", id);
                 return new List<Product>();
             }
 
-            logger.LogInformation("Getting products of category {CategoryName}", category.category_name);
+            _logger.LogInformation("Returning {ProductCount} products of category {CategoryId} ({CategoryName})",
+                category.Products.Count, id, category.category_name);
             return category.Products;
         }
 

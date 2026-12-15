@@ -27,9 +27,10 @@ namespace MyApiProject.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(int id)
         {
-            UserDTO user = await _service.GetUser(id);
-            if (user!=null)
+            UserDTO? user = await _service.GetUser(id);
+            if (user != null)
                 return Ok(user);
+            _logger.LogInformation("User {UserId} was not found", id);
             return NotFound("A user hadn't found");
 
         }
@@ -41,13 +42,19 @@ namespace MyApiProject.Controllers
                 return BadRequest(ModelState);
             }
             //חוזק הסיסמא
-           if (!_service.VaildPassword(userDetails.password))
+            if (!_service.VaildPassword(userDetails.password))
+            {
+                _logger.LogWarning("Registration rejected: password is too weak");
                 return BadRequest("Check your password strength");
+            }
 
             // נבצע בדיקה שהמייל אינו קיים במערכת עדיין
             if (!await _service.UniqueUser(userDetails.email))
+            {
+                _logger.LogWarning("Registration rejected: email is already registered");
                 return BadRequest("Your Email is inside the system already");
-            int userId =await _service.InsertUser(userDetails);
+            }
+            int userId = await _service.InsertUser(userDetails);
            
             return CreatedAtAction(nameof(Get), new { id = userId }, userDetails);
 
@@ -72,7 +79,12 @@ namespace MyApiProject.Controllers
             }
             int? userId = await _service.UserExistsInSystem(loginDetails);
             if (userId is null)
+            {
+                // לא כותבים את המייל או הסיסמא ללוג כדי לא לשמור פרטים אישיים
+                _logger.LogWarning("Login failed: no user matches the given email and password");
                 return NotFound("User Details don't exist");
+            }
+            _logger.LogInformation("User {UserId} logged in", userId);
             UserDTO? user = await _service.GetUser(userId.Value);
             return Ok(user);
 
@@ -82,8 +94,12 @@ namespace MyApiProject.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(int id,[FromBody] RegisterDTO userToUpdate)
         {
-            if ( _service.PasswordStrong(userToUpdate.password).Score<3)
-                return BadRequest(_service.PasswordStrong(userToUpdate.password));
+            PasswordStrengthResult passwordStrength = _service.PasswordStrong(userToUpdate.password);
+            if (passwordStrength.Score < 3)
+            {
+                _logger.LogWarning("Update of user {UserId} rejected: password is too weak", id);
+                return BadRequest(passwordStrength);
+            }
 
             await _service.UpdateUserInSystem(id, userToUpdate);
             return Ok();

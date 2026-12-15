@@ -11,12 +11,12 @@ namespace Repository
     {
 
         private readonly storeDBContext _context;
-        private readonly ILogger<OrderRepository> logger;
+        private readonly ILogger<OrderRepository> _logger;
 
         public OrderRepository(storeDBContext context, ILogger<OrderRepository> logger)
         {
             _context = context;
-            this.logger = logger;
+            _logger = logger;
         }
 
 
@@ -36,7 +36,8 @@ namespace Repository
             _context.Orders.Add(order);
 
             await _context.SaveChangesAsync();
-            logger.LogInformation($"An Order inserted to the system : {order.id}");
+            _logger.LogInformation("Order {OrderId} created for user {UserId} with {ItemCount} items",
+                order.id, order.user_id, order.Order_Items.Count);
 
             return await GetOrderItems(order.id);
 

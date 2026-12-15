@@ -10,11 +10,11 @@ namespace Repository
     {
 
         private readonly storeDBContext _context;
-        private readonly ILogger<UserRepository> logger;
+        private readonly ILogger<UserRepository> _logger;
         public UserRepository(storeDBContext context, ILogger<UserRepository> logger)
         {
             _context = context;
-            this.logger = logger;
+            _logger = logger;
         }
       
 
@@ -33,9 +33,8 @@ namespace Repository
             _context.Users.Add(user);
 
             await _context.SaveChangesAsync();
+            _logger.LogInformation("User {UserId} registered", user.Id);
             return user.Id;
-            logger.LogInformation($"New customer registered");
-
         }
 
         // התאמה בין מייל לתז
@@ -51,13 +50,10 @@ namespace Repository
 
         public async Task UpdateUserInDb(int id, User userToUpdate)
         {
-
-            logger.LogInformation($"User updates his details");
-
-
-            User existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
-            if (existingUser == null)
+            User? existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+            if (existingUser is null)
             {
+                _logger.LogWarning("Update skipped: user {UserId} was not found", id);
                 return;
             }
 
@@ -67,6 +63,7 @@ namespace Repository
             existingUser.Password = userToUpdate.Password;
 
             await _context.SaveChangesAsync();
+            _logger.LogInformation("User {UserId} updated their details", id);
         }
 
     

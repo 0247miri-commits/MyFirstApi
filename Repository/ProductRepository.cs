@@ -23,7 +23,6 @@ namespace Repository
     int?[] categoryIds)
 
         {
-            _logger.LogInformation("Get Products for user");
             var query = _context.Products.Where(product =>
                 (desc == null ? (true) : (product.description.Contains(desc)))
                 && ((minPrice == null) ? (true) : (product.price >= minPrice))
@@ -31,10 +30,13 @@ namespace Repository
                 && ((categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.category_id))))
                 .OrderBy(product => product.price);
 
-            Console.WriteLine(query.ToQueryString());
             List<Product> products = await query.Skip((position - 1) * skip)
                 .Take(skip).Include(product => product.category).ToListAsync();
             var total = await query.CountAsync();
+
+            _logger.LogInformation(
+                "Product search returned {ReturnedCount} of {TotalCount} products (page {Page}, size {PageSize}, description {Description}, price {MinPrice}-{MaxPrice}, categories {CategoryIds})",
+                products.Count, total, position, skip, desc, minPrice, maxPrice, categoryIds);
             return (products, total);
         }
       
