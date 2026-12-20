@@ -1,6 +1,7 @@
 using Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using MyApiProject;
 using NLog.Web;
 using Repository;
 using Service;
@@ -31,6 +32,8 @@ builder.Services.AddTransient<IOrderService, OrderService>();
 builder.Services.AddTransient<IOrderRepository, OrderRepository>();
 builder.Services.AddTransient<ICategoryService, CategoryService>();
 builder.Services.AddTransient<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IRatingBL, RatingBL>();
+builder.Services.AddScoped<IRatingDL, RatingDL>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
@@ -48,7 +51,7 @@ if (app.Environment.IsDevelopment())
 app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseAuthorization();
-
+app.UseRatingMiddleware();
 app.MapControllers();
 
 app.Run();
