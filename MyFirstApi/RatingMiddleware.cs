@@ -1,48 +1,38 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using System.Threading.Tasks;
+﻿using Entities;
 using Service;
-using Entities;
 
 namespace MyApiProject
 {
-    // You may need to install the Microsoft.AspNetCore.Http.Abstractions package into your project
+    // Records every API request (host, method, path, referer, user agent) in the Rating table
     public class RatingMiddleware
     {
         private readonly RequestDelegate _next;
-        private  IRatingBL _ratingBl;
+
         public RatingMiddleware(RequestDelegate next)
         {
             _next = next;
         }
 
-        public async Task Invoke(HttpContext httpContext, IRatingBL ratingService)
+        public async Task Invoke(HttpContext httpContext, IRatingService ratingService)
         {
-
-            Rating rating = new Rating
-            {
-                host = httpContext.Request.Host.ToString(),
-                method = httpContext.Request.Method,
-                path = httpContext.Request.Path.ToString(),
-                referer = httpContext.Request.Headers.Referer.ToString(),
-                user_agent = httpContext.Request.Headers.UserAgent.ToString(),
-                record_date = DateTime.Now
-            };
-            // If the http request does'nt contain api we deliver it to the next middleware
-            if (!rating.path.Contains("/api"))
-            {
-                await _next(httpContext);
-                return;
-            }
-
-            await ratingService.EnterRatingToSystem(rating);
+            // בקשות שאינן ל-API (דפים סטטיים, Swagger) לא נרשמות
+            if (httpContext.Request.Path.StartsWithSegments("/api"))
+                await ratingService.RecordRating(CreateRating(httpContext.Request));
 
             await _next(httpContext);
-
         }
+
+        private static Rating CreateRating(HttpRequest request) => new()
+        {
+            host = request.Host.ToString(),
+            method = request.Method,
+            path = request.Path.ToString(),
+            referer = request.Headers.Referer.ToString(),
+            user_agent = request.Headers.UserAgent.ToString(),
+            record_date = DateTime.Now
+        };
     }
 
-    // Extension method used to add the middleware to the HTTP request pipeline.
     public static class RatingMiddlewareExtensions
     {
         public static IApplicationBuilder UseRatingMiddleware(this IApplicationBuilder builder)

@@ -32,8 +32,8 @@ builder.Services.AddTransient<IOrderService, OrderService>();
 builder.Services.AddTransient<IOrderRepository, OrderRepository>();
 builder.Services.AddTransient<ICategoryService, CategoryService>();
 builder.Services.AddTransient<ICategoryRepository, CategoryRepository>();
-builder.Services.AddScoped<IRatingBL, RatingBL>();
-builder.Services.AddScoped<IRatingDL, RatingDL>();
+builder.Services.AddScoped<IRatingService, RatingService>();
+builder.Services.AddScoped<IRatingRepository, RatingRepository>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
