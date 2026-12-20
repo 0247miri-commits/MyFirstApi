@@ -39,6 +39,9 @@ builder.Services.AddScoped<IRatingDL, RatingDL>();
 
 var app = builder.Build();
 
+// First in the pipeline, so it catches errors from every middleware and controller after it
+app.UseErrorHandlingMiddleware();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

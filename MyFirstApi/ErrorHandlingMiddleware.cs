@@ -1,19 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.AspNetCore.Mvc;
 
-namespace MyLocalSite
+namespace MyApiProject
 {
-    // You may need to install the Microsoft.AspNetCore.Http.Abstractions package into your project
+    // Catches any unhandled exception in the pipeline, logs it once and returns 500 instead of a broken response
     public class ErrorHandlingMiddleware
     {
         private readonly RequestDelegate _next;
-        private  ILogger<ErrorHandlingMiddleware> _logger;
 
         public ErrorHandlingMiddleware(RequestDelegate next)
         {
@@ -22,25 +14,35 @@ namespace MyLocalSite
 
         public async Task Invoke(HttpContext httpContext, ILogger<ErrorHandlingMiddleware> logger)
         {
-
-            _logger = logger;
             try
             {
-               await _next(httpContext);
+                await _next(httpContext);
             }
-            catch(Exception e)
+            catch (Exception exception)
             {
-                httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                logger.LogError(exception, "Unhandled exception for {Method} {Path}",
+                    httpContext.Request.Method, httpContext.Request.Path);
 
-                //  httpContext.Response.
-                logger.LogError("error caught by middlewear message is "+e.Message);
-                logger.LogError(e.StackTrace);
+                // אם חלק מהתשובה כבר נשלח ללקוח, אי אפשר לשנות את קוד הסטטוס
+                if (httpContext.Response.HasStarted)
+                    throw;
 
+                await WriteServerErrorAsync(httpContext);
             }
+        }
+
+        private static async Task WriteServerErrorAsync(HttpContext httpContext)
+        {
+            httpContext.Response.Clear();
+            httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "An unexpected error occurred."
+            });
         }
     }
 
-    // Extension method used to add the middleware to the HTTP request pipeline.
     public static class ErrorHandlingMiddlewareExtensions
     {
         public static IApplicationBuilder UseErrorHandlingMiddleware(this IApplicationBuilder builder)
