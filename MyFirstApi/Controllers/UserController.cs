@@ -63,6 +63,7 @@ namespace MyApiProject.Controllers
 
         }
         [HttpPost("passwordStrength")]
+        //The assignment asks controller actions to use DTOs (for example PasswordToCheckDto), not the type PasswordToCheck from the Entities project
         public async Task<IActionResult> Post([FromBody] PasswordToCheck userPassword)
         {
             return Ok(_service.PasswordStrong(userPassword.Password));
@@ -95,6 +96,7 @@ namespace MyApiProject.Controllers
         public async Task<IActionResult> Put(int id,[FromBody] RegisterDTO userToUpdate)
         {
             PasswordStrengthResult passwordStrength = _service.PasswordStrong(userToUpdate.password);
+            //The assignment asks to keep the password strength parameter in appsettings and read it with IConfiguration, not to write the number in the code
             if (passwordStrength.Score < 3)
             {
                 _logger.LogWarning("Update of user {UserId} rejected: password is too weak", id);
